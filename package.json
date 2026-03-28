@@ -1,0 +1,22 @@
+{
+  "name": "yusangbot",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-vm-modules node_modules/.bin/jest",
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "@octokit/rest": "^21.0.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "@vercel/functions": "^1.4.0",
+    "openai": "^4.67.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  },
+  "jest": {
+    "transform": {},
+    "testEnvironment": "node"
+  }
+}
