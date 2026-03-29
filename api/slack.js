@@ -39,25 +39,32 @@ function verifySignature(rawBody, timestamp, signature) {
   }
 }
 
-async function doReview(repo, projectName, responseUrl) {
+async function postToChannel(channelId, text) {
+  await fetch('https://slack.com/api/chat.postMessage', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${(process.env.SLACK_BOT_TOKEN ?? '').trim()}`,
+    },
+    body: JSON.stringify({ channel: channelId, text }),
+  });
+}
+
+async function doReview(repo, projectName, channelId) {
   try {
-    await postToSlack(responseUrl, `⏳ 1단계: 파일 가져오는 중...`);
     const [files, lastReview] = await Promise.all([
       fetchRepoFiles(repo),
       getLastReview(projectName),
     ]);
 
-    await postToSlack(responseUrl, `⏳ 2단계: 파일 ${files.length}개 가져옴. AI 리뷰 요청 중...`);
     const reviewText = await reviewCode(files, lastReview?.review_text ?? null);
-
-    await postToSlack(responseUrl, `⏳ 3단계: 리뷰 완료. 저장 중...`);
     const commitSha = files[0]?.sha ?? 'unknown';
     await saveReview(projectName, reviewText, commitSha);
 
     const header = `🔍 유상봇 코드리뷰 — ${projectName}\n${'─'.repeat(30)}\n📁 검토한 파일: ${files.length}개\n\n`;
-    await postToSlack(responseUrl, header + reviewText);
+    await postToChannel(channelId, header + reviewText);
   } catch (err) {
-    await postToSlack(responseUrl, `❌ 코드리뷰 중 오류가 발생했습니다: ${err.message}\n스택: ${err.stack?.split('\n')[1] ?? ''}`);
+    await postToChannel(channelId, `❌ 코드리뷰 중 오류가 발생했습니다: ${err.message}`);
   }
 }
 
@@ -78,7 +85,7 @@ export default async function handler(req, res) {
   const params = new URLSearchParams(rawBody);
   const command = params.get('command');
   const text = params.get('text')?.trim() ?? '';
-  const responseUrl = params.get('response_url');
+  const channelId = params.get('channel_id');
 
   if (command !== '/codereview') {
     return res.status(200).json({ text: '알 수 없는 명령어입니다.' });
@@ -91,5 +98,5 @@ export default async function handler(req, res) {
 
   res.status(200).json({ text: `🔍 유상봇이 "${text}" 코드리뷰를 시작합니다...` });
 
-  waitUntil(doReview(repo, text, responseUrl));
+  waitUntil(doReview(repo, text, channelId));
 }
