@@ -54,7 +54,7 @@ async function doReview(repo, projectName, responseUrl) {
     const header = `🔍 유상봇 코드리뷰 — ${projectName}\n${'─'.repeat(30)}\n📁 검토한 파일: ${files.length}개\n\n`;
     await postToSlack(responseUrl, header + reviewText);
   } catch (err) {
-    await postToSlack(responseUrl, `❌ 코드리뷰 중 오류가 발생했습니다: ${err.message}`);
+    await postToSlack(responseUrl, `❌ 코드리뷰 중 오류가 발생했습니다: ${err.message}\n스택: ${err.stack?.split('\n')[1] ?? ''}`);
   }
 }
 
