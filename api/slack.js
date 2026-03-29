@@ -41,14 +41,17 @@ function verifySignature(rawBody, timestamp, signature) {
 
 async function doReview(repo, projectName, responseUrl) {
   try {
+    await postToSlack(responseUrl, `⏳ 1단계: 파일 가져오는 중...`);
     const [files, lastReview] = await Promise.all([
       fetchRepoFiles(repo),
       getLastReview(projectName),
     ]);
 
+    await postToSlack(responseUrl, `⏳ 2단계: 파일 ${files.length}개 가져옴. AI 리뷰 요청 중...`);
     const reviewText = await reviewCode(files, lastReview?.review_text ?? null);
-    const commitSha = files[0]?.sha ?? 'unknown';
 
+    await postToSlack(responseUrl, `⏳ 3단계: 리뷰 완료. 저장 중...`);
+    const commitSha = files[0]?.sha ?? 'unknown';
     await saveReview(projectName, reviewText, commitSha);
 
     const header = `🔍 유상봇 코드리뷰 — ${projectName}\n${'─'.repeat(30)}\n📁 검토한 파일: ${files.length}개\n\n`;
