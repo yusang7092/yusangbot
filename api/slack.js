@@ -77,10 +77,9 @@ export default async function handler(req, res) {
   const timestamp = req.headers['x-slack-request-timestamp'];
   const signature = req.headers['x-slack-signature'];
 
-  // 임시: 서명 검증 비활성화 (디버깅용)
-  // if (!verifySignature(rawBody, timestamp, signature)) {
-  //   return res.status(401).json({ error: 'Invalid signature' });
-  // }
+  if (!verifySignature(rawBody, timestamp, signature)) {
+    return res.status(401).json({ error: 'Invalid signature' });
+  }
 
   const params = new URLSearchParams(rawBody);
   const command = params.get('command');
