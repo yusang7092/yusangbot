@@ -14,5 +14,17 @@ export default async function handler(req, res) {
     ghResult = e.message;
   }
 
-  res.status(200).json({ repo, token, owner, repoName, ghResult });
+  // OpenRouter 테스트
+  const orKey = process.env.OPENROUTER_API_KEY ?? 'NOT SET';
+  let orResult = 'not tested';
+  try {
+    const r = await fetch('https://openrouter.ai/api/v1/models', {
+      headers: { Authorization: `Bearer ${orKey.trim()}` }
+    });
+    orResult = `${r.status} ${r.statusText}`;
+  } catch (e) {
+    orResult = e.message;
+  }
+
+  res.status(200).json({ repo, token, owner, repoName, ghResult, orKey: orKey.slice(0,15) + '...', orResult });
 }
